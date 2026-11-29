@@ -39,6 +39,7 @@ export const DEFAULTS = {
   ],
 
   hero: {
+    showBlob: false,
     pill: "4+ Years Experience",
     nameLead: "I'm",
     subtitle: "Web Developer, Web Designer & Shopify Expert based in Pakistan",
@@ -81,6 +82,31 @@ export const DEFAULTS = {
       { value: "5", label: "Regions served" },
       { value: "4+", label: "Years of experience" },
       { value: "4", label: "Core services" }
+    ]
+  },
+
+  process: {
+    eyebrow: "How I work",
+    titleBefore: "A simple process,",
+    titleAccent: "from idea to launch.",
+    items: [
+      { title: "Discuss", text: "We talk about your business, your customers, your budget and what you want the website to achieve." },
+      { title: "Design", text: "I design the look first, so you can see and approve it before any code is written." },
+      { title: "Build", text: "I build the website or Shopify store, mobile first, with fast loading and SEO basics." },
+      { title: "Launch & support", text: "I test everything, launch it, and stay available for fixes and small changes after launch." }
+    ]
+  },
+
+  faq: {
+    eyebrow: "Questions",
+    titleBefore: "Frequently asked",
+    titleAccent: "questions.",
+    items: [
+      { q: "Which countries do you work with?", a: "I work remotely with clients in the UK, USA, Australia, Canada and Germany/Europe. Time zones are never a problem." },
+      { q: "What services do you offer?", a: "Web development, web design, Shopify store building and graphic design (logos, social media posts and brand kits)." },
+      { q: "How long does a project take?", a: "A typical Shopify store takes about 7 to 14 days. Websites depend on the number of pages. I will give you a clear time after we talk." },
+      { q: "Will my website work on mobile?", a: "Yes. Every website and store I build is designed mobile first and tested on phones, tablets and computers." },
+      { q: "How can I contact you?", a: "Use the contact form on this page and I will reply by email." }
     ]
   },
 
@@ -130,7 +156,9 @@ export const DEFAULTS = {
       { label: "Experience", value: "4+ years" },
       { label: "Services", value: "Web development, web design, Shopify, graphic design" },
       { label: "Works with", value: "UK, USA, Australia, Canada, Germany & Europe" },
-      { label: "Based in", value: "Pakistan, working remotely worldwide" }
+      { label: "Based in", value: "Pakistan, working remotely worldwide" },
+      { label: "Time zone", value: "Pakistan Standard Time (UTC+5)" },
+      { label: "Languages", value: "Urdu, English" }
     ]
   },
 
@@ -231,9 +259,11 @@ export const DEFAULTS = {
     { id: "expertise", visible: true },
     { id: "about", visible: true },
     { id: "projects", visible: true },
-    { id: "caseStudy", visible: true },
+    { id: "caseStudy", visible: false },
     { id: "reviews", visible: false },   // turn on in admin after adding your real client reviews
     { id: "world", visible: true },
+    { id: "process", visible: true },
+    { id: "faq", visible: true },
     { id: "tech", visible: true },
     { id: "journey", visible: true },
     { id: "contact", visible: true }
@@ -254,7 +284,7 @@ export const DEFAULTS = {
   },
 
   social: [
-    { name: "GitHub", url: "https://github.com/saadchaudhary567" },
+    { name: "GitHub", url: "" },
     { name: "LinkedIn", url: "" },
     { name: "Instagram", url: "" },
     { name: "Behance", url: "" }

@@ -110,8 +110,8 @@ function contactLink(d) {
 
 const MODE_BTN = `<button class="mode-toggle" id="modeBtn" type="button" aria-label="Switch dark / light mode" title="Dark / Light"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>`;
 
-const SECTION_IDS = ["band", "intro", "clients", "expertise", "about", "projects", "caseStudy", "reviews", "world", "tech", "journey", "contact"];
-export const SECTION_LABELS = { intro: "Intro: big heading under the top banner", world: "Worldwide globe", band: "Scrolling words band (shown in Cream, Red, Forest looks)", clients: "Regions strip", expertise: "Services", about: "About me", projects: "Projects", caseStudy: "Case study", reviews: "Client reviews", tech: "Tools & skills", journey: "Experience timeline", contact: "Contact card" };
+const SECTION_IDS = ["band", "intro", "clients", "expertise", "about", "projects", "caseStudy", "reviews", "world", "process", "faq", "tech", "journey", "contact"];
+export const SECTION_LABELS = { process: "How I work (steps)", faq: "Frequently asked questions", intro: "Intro: big heading under the top banner", world: "Worldwide globe", band: "Scrolling words band (shown in Cream, Red, Forest looks)", clients: "Regions strip", expertise: "Services", about: "About me", projects: "Projects", caseStudy: "Case study", reviews: "Client reviews", tech: "Tools & skills", journey: "Experience timeline", contact: "Contact card" };
 export function getLayout(d) {
   const out = [];
   const seen = new Set();
@@ -147,14 +147,14 @@ function hero(d) {
   const avatars = avs.length ? avs.slice(0, 5).map(a => imgTag(a.photo, "Happy client", "avatar")).join("") : [1, 2, 3, 4].map(() => `<span class="avatar ini">${ICONS.star}</span>`).join("");
   const happy = h.happyValue ? `<div class="happy"><div class="avatars">${avatars}</div><div class="happy-text"><strong>${esc(h.happyValue)} ${esc(h.happyLabel)}${h.happyRating ? ` <i>(${esc(h.happyRating)})</i>` : ""}</strong><span>${esc(h.happyNote)}</span></div></div>` : "";
   const chips = (h.chips || []).map(x => `<li>${esc(x.text)}</li>`).join("");
-  return `<section class="hero hero2" id="home"><canvas class="hero-bg" aria-hidden="true"></canvas>${d.planes === false || d.planes === "false" ? "" : `<svg class="plane-fly" viewBox="0 0 120 40" aria-hidden="true"><path class="trail" d="M0 30 C30 30 50 10 100 20" fill="none"/><path class="pl" d="M104 20 L84 28 L89 20 L84 12 Z"/></svg>`}<div class="container hero2-grid">
+  return `<section class="hero hero2${h.showBlob === true || h.showBlob === "true" ? "" : " no-blob"}" id="home"><canvas class="hero-bg" aria-hidden="true"></canvas>${d.planes === false || d.planes === "false" ? "" : `<svg class="plane-fly" viewBox="0 0 120 40" aria-hidden="true"><path class="trail" d="M0 30 C30 30 50 10 100 20" fill="none"/><path class="pl" d="M104 20 L84 28 L89 20 L84 12 Z"/></svg>`}<div class="container hero2-grid">
   <div class="hero2-top">
     ${h.pill ? `<span class="hero-pill"><i class="dot"></i>${esc(h.pill)}</span>` : ""}
     <h1>${esc(h.nameLead)} <span class="hl">${esc(d.brand.name)}</span></h1>
     <p class="hero-sub">${esc(h.subtitle)}</p>
   </div>
   <div class="hero2-art">
-    <div class="blob"></div>
+    ${h.showBlob === true || h.showBlob === "true" ? `<div class="blob"></div>` : ""}
     <svg class="sparkle s1" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg><svg class="sparkle s2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
     ${h.badgeText ? `<div class="badge-spin" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="bc" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1 -88 0"/></defs><text><textPath href="#bc">${esc(h.badgeText)}</textPath></text></svg><i>${ICONS.star}</i></div>` : ""}
     ${imgTag(h.photo, d.brand.name, "hero-photo", 'fetchpriority="high"')}
@@ -176,6 +176,17 @@ function intro(d) {
   <div><ul class="role-line">${d.roles.map(r => `<li>${esc(r.text)}</li>`).join("")}</ul><h2>${title(h.titleBefore, h.titleAccent, h.titleAfter)}</h2></div>
   <div><p class="lead">${esc(h.intro)}</p><dl class="stats">${d.stats.map(s => `<div><dt>${esc(s.value)}</dt><dd>${esc(s.label)}</dd></div>`).join("")}</dl></div>
 </div></section>`;
+}
+function process(d) {
+  const p = d.process || { items: [] };
+  return `<section class="section" id="process"><div class="container"><div class="section-head"><div>${eyebrow(p.eyebrow)}<h2>${title(p.titleBefore, p.titleAccent)}</h2></div></div>
+  <ol class="steps">${p.items.map((i, n) => `<li class="card step"><span class="step-no">${String(n + 1).padStart(2, "0")}</span><h3>${esc(i.title)}</h3><p>${esc(i.text)}</p></li>`).join("")}</ol></div></section>`;
+}
+function faq(d) {
+  const f = d.faq || { items: [] };
+  if (!f.items.length) return "";
+  return `<section class="section alt" id="faq"><div class="container faq-grid"><div>${eyebrow(f.eyebrow)}<h2>${title(f.titleBefore, f.titleAccent)}</h2></div>
+  <div class="faq-list">${f.items.map(i => `<details class="card faq-item"><summary>${esc(i.q)}<span class="faq-plus" aria-hidden="true"></span></summary><p>${esc(i.a)}</p></details>`).join("")}</div></div></section>`;
 }
 function world(d) {
   const w = d.world || {};
@@ -329,7 +340,7 @@ function footer(d) {
 }
 
 export function renderPage(d) {
-  const fn = { band, intro, world, clients, expertise, about, projects, caseStudy, reviews, tech, journey, contact };
+  const fn = { band, intro, world, process, faq, clients, expertise, about, projects, caseStudy, reviews, tech, journey, contact };
   return header(d) + "<main>" + hero(d) + getLayout(d).filter(x => x.visible).map(x => fn[x.id](d)).join("") + "</main>" + footer(d);
 }
 

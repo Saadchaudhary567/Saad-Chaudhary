@@ -4,6 +4,18 @@ import { renderPage, mergeData, themeAccent } from "./render.js";
 window.__fbReady = new Promise(r => { window.__fbResolve = r; });
 let heroRaf = 0, globeRaf = 0, globeList = [], DOTS = null;
 let extrasBound = false, autoTimer = null, ticking = false;
+const FONTS = { lime: "Barlow+Condensed:wght@600;700;800", red: "Poppins:wght@500;600;700", forest: "Outfit:wght@500;600;700" };
+function loadThemeFonts(t) {
+  const q = FONTS[t]; if (!q || document.getElementById("font-" + t)) return;
+  const l = document.createElement("link"); l.id = "font-" + t; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=" + q + "&display=swap"; document.head.appendChild(l);
+}
+async function notifyOwner(rec, to) {
+  try {
+    const { EMAILJS } = await import("./firebase-config.js");
+    if (!EMAILJS || !EMAILJS.publicKey || !EMAILJS.serviceId || !EMAILJS.notifyTemplate || !to) return;
+    await fetch("https://api.emailjs.com/api/v1.0/email/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ service_id: EMAILJS.serviceId, template_id: EMAILJS.notifyTemplate, user_id: EMAILJS.publicKey, template_params: { to_email: to, from_name: rec.name, from_email: rec.email, reply_to: rec.email, subject: rec.subject || "New website message", message: rec.message } }) });
+  } catch (e) {}
+}
 const CACHE_KEY = "portfolio-cache-v1";
 const app = document.getElementById("app");
 let current = DEFAULTS;
@@ -27,6 +39,7 @@ html[data-theme][data-theme]:not([data-mode="dark"]){--bg:${c.bg};--card:${c.car
 }
 function applyTheme(d) {
   customTheme(d);
+  loadThemeFonts(d.theme);
   document.documentElement.setAttribute("data-anim", d.animations === false ? "off" : "on");
   document.documentElement.setAttribute("data-glow", d.cardGlow === false ? "off" : "on");
   document.documentElement.setAttribute("data-mode", modeFor(d));
@@ -161,8 +174,9 @@ let cached = null;
 try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (e) {}
 show(cached ? mergeData(DEFAULTS, cached) : DEFAULTS);
 
-// 2) then fetch the latest from Firebase (if configured)
+// 2) then fetch the latest from Firebase (if configured), after the page has painted
 (async () => {
+  await new Promise(r => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 1500 }) : setTimeout(r, 400)));
   try {
     const { firebaseConfig } = await import("./firebase-config.js");
     if (!firebaseConfig || !firebaseConfig.apiKey || /PASTE|YOUR/i.test(firebaseConfig.apiKey)) { window.__fbResolve && window.__fbResolve(null); return; }
@@ -284,7 +298,9 @@ function interactive(d) {
     try {
       const fb = await Promise.race([window.__fbReady, new Promise(r => setTimeout(() => r(null), 6000))]);
       if (!fb) throw new Error("offline");
-      await fb.addDoc(fb.collection(fb.db, "messages"), { name: v("name").slice(0, 80), email: v("email").slice(0, 120), subject: v("subject").slice(0, 120), message: v("message").slice(0, 2000), at: Date.now(), read: false });
+      const rec = { name: v("name").slice(0, 80), email: v("email").slice(0, 120), subject: v("subject").slice(0, 120), message: v("message").slice(0, 2000), at: Date.now(), read: false };
+      await fb.addDoc(fb.collection(fb.db, "messages"), rec);
+      notifyOwner(rec, form.dataset.email);
       try { localStorage.setItem("portfolio-last-msg", String(Date.now())); } catch (x) {}
       form.reset(); msg.classList.add("ok"); msg.textContent = form.dataset.ok || "Thank you! Your message has been sent.";
     } catch (err) {

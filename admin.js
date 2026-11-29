@@ -1,6 +1,6 @@
 import { DEFAULTS, THEMES } from "./defaults.js";
 import { mergeData, getLayout, SECTION_LABELS } from "./render.js";
-import { firebaseConfig, ADMIN_EMAIL } from "./firebase-config.js";
+import { firebaseConfig, ADMIN_EMAIL, EMAILJS } from "./firebase-config.js";
 
 const $ = s => document.querySelector(s);
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -44,7 +44,8 @@ const SCHEMA = [
   { id: "hero", tab: "Top banner", title: "Top banner (the first thing visitors see)", hint: "Your name is shown big in the middle. Add your own photo (best: PNG with no background). Happy clients number: write only your real number, e.g. 25+. Leave empty to hide it.", fields: [
     T("hero.pill", "Small pill above name"), T("hero.nameLead", "Word before your name (I'm)"),
     T("hero.subtitle", "Line under your name", { full: 1 }),
-    I("hero.photo", "Your photo", { full: 1 }),
+    I("hero.photo", "Your photo (PNG with transparent background)", { full: 1 }),
+    { k: "hero.showBlob", label: "Coloured circle behind photo (turn OFF if your PNG has no background)", type: "select", options: ["false", "true"], bool: true },
     T("hero.primaryText", "Main button text"), T("hero.primaryLink", "Main button link"),
     T("hero.secondaryText", "Second button text (when CV link is added)"),
     T("hero.followText", "Text above social icons"), T("hero.badgeText", "Round spinning badge text", { full: 1 }),
@@ -58,6 +59,10 @@ const SCHEMA = [
     A("hero.intro", "Intro paragraph", { full: 1 }),
     L("roles", "Role words above heading", [T("text", "Role")], "Role"),
     L("stats", "Numbers", [T("value", "Number"), T("label", "Label")], "Number") ] },
+  { id: "process", tab: "How I work", title: "How I work (steps)", hint: "Steps are numbered in order. Add, delete or move them.", fields: [
+    ...heading("process"), L("process.items", "Steps", [T("title", "Title"), A("text", "Text", { full: 1 })], "Step") ] },
+  { id: "faq", tab: "Questions (FAQ)", title: "Frequently asked questions", hint: "Check the answers and change anything that is not true for you.", fields: [
+    ...heading("faq"), L("faq.items", "Questions", [T("q", "Question", { full: 1 }), A("a", "Answer", { full: 1 })], "Question") ] },
   { id: "world", tab: "World globe", title: "Worldwide globe", hint: "A rotating earth with lines from your country to your client countries. Latitude and longitude: search the city on Google Maps, right click and copy the two numbers.", fields: [
     ...heading("world"), A("world.text", "Text", { full: 1 }),
     { k: "world.bgGlobe", label: "Faint rotating globe behind the whole website", type: "select", options: ["true", "false"], bool: true },
@@ -181,11 +186,13 @@ async function renderMessages() {
   const un = msgs.filter(m => !m.read).length;
   const tab = document.querySelector('[data-tab="messages"]'); if (tab) tab.textContent = "Messages" + (un ? ` (${un})` : "");
   $("#msgList").innerHTML = msgs.length ? msgs.map(m => `<div class="item" style="${m.read ? "" : "border-color:#9be22a;background:#fbfff0"}"><div class="item-head"><span>${esc(m.name)} &middot; <a href="mailto:${esc(m.email)}">${esc(m.email)}</a></span><span class="acts">
-      <a class="btn small" href="mailto:${esc(m.email)}?subject=${encodeURIComponent("Re: " + (m.subject || "your message"))}">Reply</a>
+      <button class="btn small" data-msg="reply" data-id="${m.id}">Reply</button>
       <button class="btn small" data-msg="read" data-id="${m.id}">${m.read ? "Mark unread" : "Mark read"}</button>
       <button class="btn small danger" data-msg="del" data-id="${m.id}">Delete</button></span></div>
       <div style="font-size:.78rem;color:#5a6473">${new Date(m.at).toLocaleString()}${m.subject ? " &middot; " + esc(m.subject) : ""}</div>
-      <p style="white-space:pre-wrap;margin:10px 0 0">${esc(m.message)}</p></div>`).join("") : "<p>No messages yet.</p>";
+      <p style="white-space:pre-wrap;margin:10px 0 0">${esc(m.message)}</p>
+      ${m.reply ? `<div style="margin-top:10px;padding:10px 12px;border-left:3px solid #9be22a;background:#f4f8ea;border-radius:8px"><strong style="font-size:.78rem">Your reply (${new Date(m.repliedAt).toLocaleString()})</strong><p style="white-space:pre-wrap;margin:6px 0 0">${esc(m.reply)}</p></div>` : ""}
+      <div class="replybox" id="rb-${m.id}" hidden><textarea id="rt-${m.id}" placeholder="Write your reply to ${esc(m.name)}..."></textarea><p><button class="btn primary small" data-msg="send" data-id="${m.id}">${EMAILJS.publicKey ? "Send reply to " + esc(m.email) : "Open in my email app"}</button></p></div></div>`).join("") : "<p>No messages yet.</p>";
 }
 async function resolveSrc(src) {
   if (/^fs:/.test(src)) {
@@ -227,6 +234,20 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.msg) {
     const m = msgs.find(x => x.id === b.dataset.id); if (!m) return;
+    if (b.dataset.msg === "reply") { const rb = document.getElementById("rb-" + m.id); rb.hidden = !rb.hidden; return; }
+    if (b.dataset.msg === "send") {
+      const text = document.getElementById("rt-" + m.id).value.trim(); if (!text) return toast("Write a reply first.");
+      const subj = "Re: " + (m.subject || "your message");
+      if (!EMAILJS.publicKey || !EMAILJS.serviceId || !EMAILJS.replyTemplate) { location.href = "mailto:" + m.email + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(text); return; }
+      b.disabled = true;
+      try {
+        const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ service_id: EMAILJS.serviceId, template_id: EMAILJS.replyTemplate, user_id: EMAILJS.publicKey, template_params: { to_email: m.email, to_name: m.name, subject: subj, message: text, original_message: m.message, from_name: data.brand.name, reply_to: data.contact.email || "" } }) });
+        if (!res.ok) throw new Error(await res.text());
+        await fb.updateDoc(fb.doc(fb.db, "messages", m.id), { reply: text, repliedAt: Date.now(), read: true });
+        toast("Reply sent to " + m.email); renderMessages();
+      } catch (err) { b.disabled = false; toast("Could not send: " + String(err.message || err).slice(0, 80)); }
+      return;
+    }
     try {
       if (b.dataset.msg === "del") { if (!confirm("Delete this message?")) return; await fb.deleteDoc(fb.doc(fb.db, "messages", m.id)); }
       else await fb.updateDoc(fb.doc(fb.db, "messages", m.id), { read: !m.read });
@@ -261,14 +282,17 @@ function shrink(file) {
     r.onerror = rej;
     img.onerror = rej;
     img.onload = () => {
-      const max = 1400, sc = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement("canvas"); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      const png = file.type === "image/png";
-      let out = c.toDataURL(png ? "image/png" : "image/jpeg", 0.84);
-      if (out.length > 900000) out = c.toDataURL("image/jpeg", 0.7);
-      if (out.length > 950000) return rej(new Error("Image too big, use a smaller one"));
-      res(out);
+      const png = file.type === "image/png" || file.type === "image/webp";
+      const sizes = png ? [1400, 1100, 900, 700, 540] : [1400, 1100];
+      for (const max of sizes) {
+        const sc = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas"); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        let out = c.toDataURL(png ? "image/png" : "image/jpeg", 0.84);
+        if (!png && out.length > 900000) out = c.toDataURL("image/jpeg", 0.7);
+        if (out.length <= 950000) return res(out);
+      }
+      rej(new Error("Image too big, use a smaller one"));
     };
     r.readAsDataURL(file);
   });
