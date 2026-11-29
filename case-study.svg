@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" role="img" aria-label="Store on laptop and phone">
+<rect width="640" height="380" fill="none"/>
+<rect x="60" y="34" width="400" height="260" rx="16" fill="#1b212b"/><rect x="72" y="46" width="376" height="236" rx="8" fill="#f4f6f9"/>
+<rect x="90" y="66" width="140" height="14" rx="7" fill="#10151c"/><rect x="90" y="90" width="100" height="10" rx="5" fill="#9aa3b2"/><rect x="90" y="116" width="84" height="26" rx="13" fill="#10151c"/>
+<rect x="290" y="64" width="140" height="100" rx="12" fill="#9be22a"/>
+<rect x="90" y="188" width="104" height="80" rx="8" fill="#fff" stroke="#e1e5ec"/><rect x="206" y="188" width="104" height="80" rx="8" fill="#fff" stroke="#e1e5ec"/><rect x="322" y="188" width="104" height="80" rx="8" fill="#fff" stroke="#e1e5ec"/>
+<path d="M20 306h480l-24 26H44z" fill="#cdd3dc"/><rect x="200" y="306" width="120" height="8" rx="4" fill="#aeb6c2"/>
+<rect x="470" y="96" width="120" height="240" rx="22" fill="#10151c"/><rect x="480" y="110" width="100" height="212" rx="14" fill="#f4f6f9"/>
+<rect x="492" y="126" width="76" height="10" rx="5" fill="#10151c"/><rect x="492" y="148" width="76" height="62" rx="8" fill="#9be22a"/><rect x="492" y="222" width="76" height="40" rx="8" fill="#fff" stroke="#e1e5ec"/><rect x="492" y="274" width="76" height="30" rx="15" fill="#10151c"/>
+</svg>

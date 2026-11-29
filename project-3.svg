@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-label="Brand identity preview">
+<rect width="800" height="520" fill="#12161d"/>
+<rect x="50" y="50" width="330" height="420" rx="20" fill="#9be22a"/>
+<text x="215" y="300" font-family="Arial Black,Arial,sans-serif" font-size="150" font-weight="900" text-anchor="middle" fill="#10151c">Aa</text>
+<rect x="410" y="50" width="340" height="190" rx="20" fill="#f4f6f9"/><circle cx="520" cy="145" r="52" fill="#10151c"/><path d="M500 145l14 14 28-30" stroke="#9be22a" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="600" y="118" width="110" height="14" rx="7" fill="#10151c"/><rect x="600" y="144" width="80" height="10" rx="5" fill="#9aa3b2"/>
+<rect x="410" y="262" width="104" height="104" rx="18" fill="#2b3340"/><rect x="526" y="262" width="104" height="104" rx="18" fill="#9be22a" opacity=".55"/><rect x="642" y="262" width="108" height="104" rx="18" fill="#f4f6f9"/>
+<rect x="410" y="384" width="340" height="86" rx="18" fill="#1b212b"/><rect x="434" y="410" width="180" height="12" rx="6" fill="#fff" opacity=".85"/><rect x="434" y="434" width="120" height="10" rx="5" fill="#fff" opacity=".35"/>
+</svg>
