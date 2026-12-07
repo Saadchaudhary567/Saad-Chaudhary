@@ -36,6 +36,16 @@
   </div>
 </div>
 <div id="toast" class="toast" role="status"></div>
+<div id="fail" hidden style="max-width:560px;margin:40px auto;padding:20px;font:16px/1.5 system-ui,sans-serif;background:#fff3f3;border:1px solid #e99;border-radius:10px;color:#400"></div>
+<script>
+(function(){var errs=[];
+window.addEventListener("error",function(e){errs.push(e.message||(e.target&&(e.target.src||e.target.href))||"error");},true);
+setTimeout(function(){
+ var l=document.getElementById("loginView"),a=document.getElementById("adminView");
+ if(l.hidden&&a.hidden){var f=document.getElementById("fail");f.hidden=false;
+  f.innerHTML="<b>Admin could not start.</b><br>One of the site files on GitHub is missing or wrong. Upload ALL files from the zip again (admin.js, render.js, defaults.js, firebase-config.js, site.js, assets).<br><br><small>"+(errs.join("<br>")||"No details - press F12 and open Console.")+"</small>";}
+},3500);})();
+</script>
 <script type="module" src="admin.js"></script>
 </body>
 </html>
